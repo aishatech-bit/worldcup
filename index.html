@@ -1,0 +1,1288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WORLDCUP X — The Ultimate Fan Experience</title>
+<style>
+:root{
+  --black:#06090d;
+  --black-2:#0b1119;
+  --panel:#0e1620;
+  --line:rgba(245,242,234,0.09);
+  --gold:#d8b04a;
+  --gold-2:#f3d27a;
+  --cyan:#19e7d8;
+  --emerald:#0c3d2c;
+  --emerald-2:#11543b;
+  --crimson:#c4453f;
+  --ink:#f4f1e8;
+  --ink-dim:#a9a79c;
+  --ink-faint:#6b6a62;
+  --serif:Georgia,'Times New Roman',serif;
+  --cond:'Arial Narrow',Arial,sans-serif;
+  --mono:'Courier New',Courier,monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html{scroll-behavior:smooth;}
+body{
+  background:var(--black);
+  color:var(--ink);
+  font-family:Arial,Helvetica,sans-serif;
+  overflow-x:hidden;
+  cursor:none;
+}
+@media (max-width:880px){ body{cursor:auto;} }
+::selection{background:var(--gold);color:#1a1408;}
+a{color:inherit;text-decoration:none;}
+.wrap{max-width:1280px;margin:0 auto;padding:0 32px;}
+@media (max-width:700px){.wrap{padding:0 18px;}}
+
+/* ===== custom cursor ===== */
+#cur{
+  position:fixed;top:0;left:0;width:26px;height:26px;border-radius:50%;
+  border:1px solid var(--gold);pointer-events:none;z-index:9999;
+  transform:translate(-50%,-50%);mix-blend-mode:difference;
+  transition:width .2s,height .2s,border-color .2s,background .2s;
+}
+#cur.big{width:64px;height:64px;background:rgba(216,176,74,0.18);}
+@media (max-width:880px){#cur{display:none;}}
+
+/* ===== top progress / nav ===== */
+#topline{position:fixed;top:0;left:0;height:2px;background:linear-gradient(90deg,var(--gold),var(--cyan));z-index:1000;width:0%;transition:width .1s;}
+nav{
+  position:fixed;top:0;left:0;right:0;z-index:900;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:18px 32px;backdrop-filter:blur(10px);
+  background:linear-gradient(to bottom,rgba(6,9,13,0.9),transparent);
+  transition:background .3s,padding .3s;
+}
+nav.scrolled{background:rgba(6,9,13,0.86);border-bottom:1px solid var(--line);padding:12px 32px;}
+.logo{font-family:var(--serif);font-style:italic;font-size:21px;letter-spacing:0.5px;}
+.logo b{font-style:normal;color:var(--gold);}
+.navlinks{display:flex;gap:30px;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--ink-dim);}
+.navlinks a:hover{color:var(--gold);}
+@media (max-width:880px){.navlinks{display:none;}}
+.nav-cta{font-size:11px;letter-spacing:1.5px;text-transform:uppercase;border:1px solid var(--gold);color:var(--gold);padding:9px 18px;border-radius:30px;}
+.nav-cta:hover{background:var(--gold);color:#1a1408;}
+
+/* ===== HERO ===== */
+.hero{
+  position:relative;min-height:100vh;display:flex;flex-direction:column;
+  justify-content:center;align-items:center;overflow:hidden;
+  background:radial-gradient(ellipse at 50% 0%,#0d1a14 0%,var(--black) 65%);
+}
+#stadiumCanvas{position:absolute;inset:0;width:100%;height:100%;z-index:0;}
+.hero-vignette{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 40%,transparent 35%,var(--black) 92%);pointer-events:none;}
+.hero-content{position:relative;z-index:2;text-align:center;padding-top:60px;}
+.eyebrow{font-size:11px;letter-spacing:5px;text-transform:uppercase;color:var(--cyan);margin-bottom:18px;opacity:0;animation:fadeUp .9s .3s forwards;}
+.hero h1{
+  font-family:var(--serif);font-weight:400;font-style:italic;
+  font-size:clamp(48px,9vw,118px);line-height:0.95;letter-spacing:-1px;
+  background:linear-gradient(180deg,#fffbe9 0%,var(--gold-2) 55%,var(--gold) 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  opacity:0;animation:fadeUp 1s .5s forwards;
+}
+.hero h1 span{display:block;font-family:Arial,sans-serif;font-style:normal;font-weight:900;font-size:0.34em;letter-spacing:14px;color:var(--ink);-webkit-text-fill-color:var(--ink);margin-top:10px;}
+.hero p.sub{margin-top:26px;color:var(--ink-dim);font-size:16px;max-width:480px;margin-left:auto;margin-right:auto;opacity:0;animation:fadeUp 1s .75s forwards;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(24px);}to{opacity:1;transform:translateY(0);}}
+
+.trophy-stage{position:relative;width:220px;height:240px;margin:38px auto 6px;perspective:900px;opacity:0;animation:fadeUp 1.1s .9s forwards;}
+.trophy{width:100%;height:100%;position:relative;transform-style:preserve-3d;animation:spinTrophy 14s linear infinite;}
+.trophy svg{width:100%;height:100%;filter:drop-shadow(0 10px 40px rgba(216,176,74,0.45));}
+@keyframes spinTrophy{from{transform:rotateY(0deg);}to{transform:rotateY(360deg);}}
+.trophy-glow{position:absolute;bottom:-10px;left:50%;transform:translateX(-50%);width:160px;height:24px;border-radius:50%;background:radial-gradient(ellipse,rgba(216,176,74,0.55),transparent 70%);filter:blur(4px);}
+
+.countdown-row{display:flex;gap:22px;justify-content:center;margin:34px 0 8px;opacity:0;animation:fadeUp 1s 1.1s forwards;}
+.cd{text-align:center;min-width:64px;}
+.cd .num{font-family:var(--mono);font-size:30px;font-weight:bold;color:var(--ink);font-variant-numeric:tabular-nums;}
+.cd .lbl{font-size:9px;letter-spacing:2px;color:var(--ink-faint);text-transform:uppercase;margin-top:4px;}
+.cd-sep{font-size:26px;color:var(--ink-faint);align-self:flex-start;margin-top:2px;}
+.next-match-label{font-size:11px;letter-spacing:1.5px;color:var(--ink-dim);margin-bottom:6px;text-transform:uppercase;}
+
+.hero-actions{display:flex;gap:16px;justify-content:center;margin-top:38px;flex-wrap:wrap;opacity:0;animation:fadeUp 1s 1.3s forwards;}
+.btn{
+  padding:15px 30px;border-radius:40px;font-size:12px;letter-spacing:2px;text-transform:uppercase;
+  font-weight:bold;cursor:pointer;border:none;transition:transform .25s,box-shadow .25s;
+}
+.btn:active{transform:scale(0.96);}
+.btn-gold{background:linear-gradient(135deg,var(--gold-2),var(--gold));color:#1a1408;box-shadow:0 8px 26px rgba(216,176,74,0.25);}
+.btn-gold:hover{transform:translateY(-3px);box-shadow:0 14px 34px rgba(216,176,74,0.4);}
+.btn-ghost{background:transparent;border:1px solid var(--line);color:var(--ink);}
+.btn-ghost:hover{border-color:var(--gold);color:var(--gold);}
+
+.sound-toggle{
+  position:absolute;bottom:30px;right:30px;z-index:3;width:46px;height:46px;border-radius:50%;
+  border:1px solid var(--line);background:rgba(255,255,255,0.03);display:flex;align-items:center;justify-content:center;
+  font-size:16px;cursor:pointer;
+}
+.scroll-cue{position:absolute;bottom:26px;left:50%;transform:translateX(-50%);font-size:9px;letter-spacing:3px;color:var(--ink-faint);text-transform:uppercase;display:flex;flex-direction:column;align-items:center;gap:8px;z-index:3;}
+.scroll-cue::after{content:'';width:1px;height:26px;background:linear-gradient(var(--gold),transparent);animation:scrollLine 1.8s ease-in-out infinite;}
+@keyframes scrollLine{0%{opacity:0;transform:scaleY(0);transform-origin:top;}50%{opacity:1;transform:scaleY(1);transform-origin:top;}100%{opacity:0;transform:scaleY(1);transform-origin:bottom;}}
+
+/* ===== SECTION shared ===== */
+section{position:relative;padding:120px 0;}
+@media (max-width:700px){section{padding:80px 0;}}
+.sec-head{margin-bottom:54px;}
+.sec-eyebrow{font-size:11px;letter-spacing:4px;text-transform:uppercase;color:var(--cyan);margin-bottom:14px;}
+.sec-title{font-family:var(--serif);font-style:italic;font-size:clamp(30px,4.5vw,52px);font-weight:400;}
+.sec-title b{font-style:normal;color:var(--gold);}
+.sec-desc{color:var(--ink-dim);max-width:520px;margin-top:14px;font-size:15px;line-height:1.6;}
+.divider{height:1px;background:linear-gradient(90deg,transparent,var(--line),transparent);margin:0 auto;}
+
+/* ===== TEAM SELECT ===== */
+.team-select{background:var(--black-2);}
+.team-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:14px;}
+.team-chip{
+  border:1px solid var(--line);border-radius:14px;padding:16px 8px;text-align:center;cursor:pointer;
+  background:rgba(255,255,255,0.015);transition:all .25s;
+}
+.team-chip:hover{border-color:var(--gold);transform:translateY(-4px);background:rgba(216,176,74,0.06);}
+.team-chip.active{border-color:var(--gold);background:rgba(216,176,74,0.12);box-shadow:0 0 0 1px var(--gold),0 0 24px rgba(216,176,74,0.3);}
+.team-flag{font-size:30px;margin-bottom:8px;}
+.team-name{font-size:11px;letter-spacing:0.5px;color:var(--ink-dim);}
+.team-chip.active .team-name{color:var(--gold-2);}
+.journey-banner{
+  margin-top:30px;border:1px solid var(--gold);border-radius:16px;padding:22px 26px;
+  background:linear-gradient(135deg,rgba(216,176,74,0.08),transparent);display:none;align-items:center;gap:18px;
+}
+.journey-banner.show{display:flex;}
+.journey-banner .jflag{font-size:38px;}
+.journey-banner .jtext b{color:var(--gold-2);}
+.journey-banner .jtext{font-size:13px;color:var(--ink-dim);}
+
+/* ===== HOST CITIES ===== */
+.city-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:18px;}
+.city-card{
+  position:relative;border:1px solid var(--line);border-radius:18px;padding:26px;cursor:pointer;
+  background:linear-gradient(160deg,var(--panel),var(--black-2));overflow:hidden;transition:transform .3s,border-color .3s;
+}
+.city-card::before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 80% 0%,rgba(25,231,216,0.08),transparent 60%);opacity:0;transition:opacity .3s;}
+.city-card:hover{transform:translateY(-6px);border-color:rgba(216,176,74,0.5);}
+.city-card:hover::before{opacity:1;}
+.city-card .ctag{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--cyan);}
+.city-card h3{font-family:var(--serif);font-style:italic;font-size:24px;margin-top:8px;}
+.city-card .cstad{font-size:12px;color:var(--ink-dim);margin-top:6px;}
+.city-card .cmeta{display:flex;gap:14px;margin-top:18px;font-size:11px;color:var(--ink-faint);font-family:var(--mono);}
+.city-card .cglow{position:absolute;bottom:-30px;right:-30px;width:120px;height:120px;border-radius:50%;background:radial-gradient(circle,rgba(216,176,74,0.18),transparent 70%);filter:blur(8px);}
+
+/* ===== city modal ===== */
+.modal-overlay{position:fixed;inset:0;background:rgba(5,7,10,0.86);backdrop-filter:blur(6px);z-index:2000;display:none;align-items:center;justify-content:center;padding:24px;}
+.modal-overlay.show{display:flex;}
+.modal{background:var(--panel);border:1px solid var(--line);border-radius:22px;max-width:560px;width:100%;max-height:86vh;overflow-y:auto;padding:36px;position:relative;}
+.modal-close{position:absolute;top:18px;right:18px;width:34px;height:34px;border-radius:50%;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:16px;color:var(--ink-dim);}
+.modal-close:hover{border-color:var(--gold);color:var(--gold);}
+.modal h2{font-family:var(--serif);font-style:italic;font-size:30px;margin-bottom:6px;}
+.modal .msub{color:var(--cyan);font-size:11px;letter-spacing:2px;text-transform:uppercase;margin-bottom:20px;}
+.modal-row{display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--line);font-size:13px;}
+.modal-row span:first-child{color:var(--ink-faint);}
+.weather-pill{display:inline-flex;align-items:center;gap:8px;background:rgba(25,231,216,0.08);border:1px solid rgba(25,231,216,0.3);padding:8px 14px;border-radius:30px;font-size:12px;margin-top:14px;}
+
+/* ===== FAN PASSPORT ===== */
+.passport-wrap{background:linear-gradient(180deg,var(--black-2),var(--black));}
+.passport-card{
+  display:grid;grid-template-columns:280px 1fr;gap:0;border:1px solid var(--line);border-radius:24px;overflow:hidden;
+  background:var(--panel);
+}
+@media (max-width:780px){.passport-card{grid-template-columns:1fr;}}
+.pp-left{background:linear-gradient(150deg,var(--emerald-2),var(--emerald) 60%,var(--black-2));padding:34px 28px;position:relative;}
+.pp-left::after{content:'';position:absolute;inset:0;background:repeating-linear-gradient(45deg,rgba(255,255,255,0.02) 0 2px,transparent 2px 18px);}
+.pp-avatar{width:70px;height:70px;border-radius:50%;background:radial-gradient(circle,var(--gold-2),var(--gold));display:flex;align-items:center;justify-content:center;font-size:28px;margin-bottom:18px;position:relative;z-index:1;}
+.pp-name{font-family:var(--serif);font-style:italic;font-size:22px;position:relative;z-index:1;}
+.pp-team{font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--gold-2);margin-top:6px;position:relative;z-index:1;}
+.pp-level{margin-top:24px;position:relative;z-index:1;}
+.pp-level .lbl{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:rgba(245,242,234,0.6);margin-bottom:6px;}
+.pp-bar{height:6px;background:rgba(255,255,255,0.12);border-radius:6px;overflow:hidden;}
+.pp-bar-fill{height:100%;background:linear-gradient(90deg,var(--gold),var(--cyan));border-radius:6px;transition:width .6s;}
+.pp-pts{font-family:var(--mono);font-size:13px;margin-top:6px;color:var(--ink);position:relative;z-index:1;}
+.pp-right{padding:34px 30px;}
+.pp-right h4{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--ink-dim);margin-bottom:18px;}
+.badge-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:14px;}
+.badge{border:1px solid var(--line);border-radius:14px;padding:16px 12px;text-align:center;opacity:0.35;filter:grayscale(1);transition:all .3s;}
+.badge.unlocked{opacity:1;filter:none;border-color:rgba(216,176,74,0.5);background:rgba(216,176,74,0.06);}
+.badge .bicon{font-size:26px;margin-bottom:8px;}
+.badge .bname{font-size:10.5px;letter-spacing:0.4px;color:var(--ink-dim);}
+.badge.unlocked .bname{color:var(--gold-2);}
+
+/* ===== PREDICTION LEAGUE ===== */
+.predict-grid{display:grid;grid-template-columns:1.1fr 0.9fr;gap:30px;}
+@media (max-width:880px){.predict-grid{grid-template-columns:1fr;}}
+.match-predict-card{border:1px solid var(--line);border-radius:20px;padding:26px;background:var(--panel);margin-bottom:18px;}
+.mp-top{display:flex;justify-content:space-between;align-items:center;font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:var(--ink-faint);margin-bottom:18px;}
+.mp-teams{display:flex;align-items:center;justify-content:center;gap:18px;}
+.mp-team{flex:1;text-align:center;}
+.mp-team .f{font-size:38px;}
+.mp-team .n{font-size:12px;margin-top:8px;letter-spacing:0.5px;}
+.mp-vs{font-family:var(--serif);font-style:italic;color:var(--ink-faint);font-size:14px;}
+.score-input-row{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:20px;}
+.score-box{width:54px;height:54px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,0.03);color:var(--ink);font-size:22px;text-align:center;font-family:var(--mono);}
+.score-box:focus{outline:none;border-color:var(--gold);}
+.predict-submit{display:block;width:100%;margin-top:18px;padding:13px;border-radius:30px;background:transparent;border:1px solid var(--gold);color:var(--gold);font-size:11px;letter-spacing:2px;text-transform:uppercase;cursor:pointer;}
+.predict-submit:hover{background:var(--gold);color:#1a1408;}
+.predict-submit.done{border-color:var(--cyan);color:var(--cyan);pointer-events:none;}
+
+.ai-pred{margin-top:18px;border-top:1px solid var(--line);padding-top:18px;font-size:12px;color:var(--ink-dim);display:flex;justify-content:space-between;align-items:center;}
+.ai-pred b{color:var(--cyan);}
+
+.leader-panel{border:1px solid var(--line);border-radius:20px;padding:26px;background:var(--panel);}
+.leader-row{display:flex;align-items:center;gap:14px;padding:12px 0;border-bottom:1px solid var(--line);font-size:13px;}
+.leader-row:last-child{border-bottom:none;}
+.leader-rank{font-family:var(--mono);width:26px;color:var(--ink-faint);}
+.leader-row.you{background:rgba(216,176,74,0.08);margin:0 -14px;padding:12px 14px;border-radius:12px;}
+.leader-row.you .leader-rank{color:var(--gold);}
+.leader-name{flex:1;}
+.leader-pts{font-family:var(--mono);color:var(--gold-2);}
+.glb-card{margin-top:18px;display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.glb-pill{border:1px solid var(--line);border-radius:12px;padding:14px;font-size:11px;}
+.glb-pill .gl{color:var(--ink-faint);letter-spacing:1px;text-transform:uppercase;font-size:9px;display:block;margin-bottom:6px;}
+.glb-pill .gv{color:var(--gold-2);font-size:14px;}
+
+/* ===== DREAM XI ===== */
+.xi-wrap{display:grid;grid-template-columns:1fr 360px;gap:30px;}
+@media (max-width:980px){.xi-wrap{grid-template-columns:1fr;}}
+.pitch{
+  position:relative;border-radius:20px;overflow:hidden;aspect-ratio:3/4;
+  background:repeating-linear-gradient(180deg,#0e2a1c 0 60px,#0a2317 60px 120px);
+  border:1px solid var(--line);
+}
+.pitch::before{content:'';position:absolute;inset:14px;border:2px solid rgba(255,255,255,0.15);border-radius:6px;}
+.pitch::after{content:'';position:absolute;top:50%;left:14px;right:14px;height:2px;background:rgba(255,255,255,0.15);}
+.pitch-circle{position:absolute;top:50%;left:50%;width:90px;height:90px;border:2px solid rgba(255,255,255,0.15);border-radius:50%;transform:translate(-50%,-50%);}
+.xi-row{position:absolute;left:0;right:0;display:flex;justify-content:space-around;padding:0 10px;}
+.xi-slot{width:64px;height:64px;border-radius:50%;border:2px dashed rgba(255,255,255,0.25);display:flex;align-items:center;justify-content:center;flex-direction:column;cursor:pointer;background:rgba(0,0,0,0.2);transition:all .2s;}
+.xi-slot:hover{border-color:var(--gold);background:rgba(216,176,74,0.1);}
+.xi-slot.filled{border-style:solid;border-color:var(--gold);background:rgba(216,176,74,0.18);}
+.xi-slot .xi-init{font-size:18px;font-weight:bold;}
+.xi-slot .xi-pos{font-size:7px;letter-spacing:1px;color:rgba(255,255,255,0.5);position:absolute;bottom:-14px;}
+.bench-panel{border:1px solid var(--line);border-radius:20px;padding:22px;background:var(--panel);max-height:560px;overflow-y:auto;}
+.bench-panel h4{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--ink-dim);margin-bottom:14px;}
+.bench-player{display:flex;align-items:center;gap:12px;padding:10px;border-radius:12px;cursor:pointer;transition:background .2s;border:1px solid transparent;}
+.bench-player:hover{background:rgba(255,255,255,0.04);border-color:var(--line);}
+.bench-player.used{opacity:0.3;pointer-events:none;}
+.bp-rate{width:36px;height:36px;border-radius:8px;background:linear-gradient(135deg,var(--gold-2),var(--gold));color:#1a1408;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:bold;font-family:var(--mono);}
+.bp-info .bn{font-size:13px;}
+.bp-info .bp{font-size:10px;color:var(--ink-faint);}
+.xi-actions{display:flex;gap:12px;margin-top:18px;}
+.xi-actions .btn{flex:1;padding:12px;font-size:10px;}
+
+/* ===== PLAYER CARDS ===== */
+.player-scroll{display:flex;gap:20px;overflow-x:auto;padding:10px 4px 24px;scroll-snap-type:x mandatory;}
+.player-scroll::-webkit-scrollbar{height:6px;}
+.player-scroll::-webkit-scrollbar-thumb{background:var(--line);border-radius:6px;}
+.pcard{
+  flex:0 0 230px;scroll-snap-align:start;border-radius:20px;padding:2px;
+  background:linear-gradient(160deg,var(--gold-2),var(--gold) 40%,#7a5c1d 100%);
+  cursor:pointer;transition:transform .35s;
+}
+.pcard:hover{transform:rotateY(-8deg) rotateX(4deg) translateY(-6px);}
+.pcard-inner{background:linear-gradient(170deg,#10171f,#070a0e);border-radius:18px;padding:22px;height:330px;display:flex;flex-direction:column;}
+.pcard .ovr{font-family:var(--mono);font-size:32px;font-weight:bold;color:var(--gold-2);line-height:1;}
+.pcard .pos{font-size:11px;letter-spacing:1.5px;color:var(--ink-faint);margin-top:4px;}
+.pcard .pflag{font-size:26px;margin:14px 0 4px;}
+.pcard .pname{font-family:var(--serif);font-style:italic;font-size:19px;}
+.pcard .pteam{font-size:10px;color:var(--ink-dim);margin-top:2px;}
+.pcard .pstats{margin-top:auto;display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;font-size:10px;}
+.pcard .pstats div{display:flex;justify-content:space-between;color:var(--ink-dim);border-bottom:1px solid var(--line);padding-bottom:3px;}
+.pcard .pstats div b{color:var(--ink);font-family:var(--mono);}
+
+/* ===== LIVE MATCH CENTER ===== */
+.live-card{border:1px solid var(--line);border-radius:22px;background:var(--panel);overflow:hidden;}
+.live-head{display:flex;align-items:center;justify-content:space-between;padding:20px 26px;border-bottom:1px solid var(--line);}
+.live-dot{width:8px;height:8px;border-radius:50%;background:var(--crimson);display:inline-block;margin-right:8px;animation:pulse 1.4s infinite;}
+@keyframes pulse{0%,100%{opacity:1;}50%{opacity:0.3;}}
+.live-tag{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--crimson);}
+.live-min{font-family:var(--mono);font-size:13px;color:var(--ink-dim);}
+.live-score{display:flex;align-items:center;justify-content:center;gap:34px;padding:34px 20px;}
+.live-score .t{text-align:center;}
+.live-score .f{font-size:42px;}
+.live-score .n{font-size:12px;margin-top:8px;color:var(--ink-dim);}
+.live-score .sc{font-family:var(--mono);font-size:46px;font-weight:bold;color:var(--gold-2);}
+.poss-bar{display:flex;height:8px;border-radius:8px;overflow:hidden;margin:0 26px 18px;}
+.poss-a{background:var(--gold);transition:width .6s;}
+.poss-b{background:var(--cyan);transition:width .6s;}
+.poss-lbl{display:flex;justify-content:space-between;padding:0 26px 22px;font-size:11px;color:var(--ink-dim);font-family:var(--mono);}
+.momentum{padding:0 26px 22px;}
+.momentum svg{width:100%;height:60px;}
+.events-feed{padding:0 26px 26px;}
+.ev{display:flex;gap:14px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);font-size:12px;}
+.ev:last-child{border-bottom:none;}
+.ev .em{font-family:var(--mono);color:var(--ink-faint);width:32px;}
+.ev .ei{width:8px;height:8px;border-radius:50%;}
+.ev.goal .ei{background:var(--gold);}
+.ev.card .ei{background:var(--crimson);}
+.ev.sub .ei{background:var(--cyan);}
+.motm-poll{padding:0 26px 28px;}
+.motm-poll h5{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--ink-dim);margin-bottom:14px;}
+.motm-opt{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border:1px solid var(--line);border-radius:30px;margin-bottom:10px;cursor:pointer;position:relative;overflow:hidden;}
+.motm-opt .fill{position:absolute;left:0;top:0;bottom:0;background:rgba(216,176,74,0.12);z-index:0;transition:width .5s;}
+.motm-opt span{position:relative;z-index:1;font-size:12px;}
+.motm-opt.voted{border-color:var(--gold);}
+
+/* ===== FAN WALL ===== */
+.wall-input{display:flex;gap:12px;margin-bottom:26px;}
+.wall-input input{flex:1;background:var(--panel);border:1px solid var(--line);border-radius:30px;padding:14px 20px;color:var(--ink);font-size:13px;}
+.wall-input input:focus{outline:none;border-color:var(--gold);}
+.wall-input button{padding:14px 24px;border-radius:30px;border:none;background:var(--gold);color:#1a1408;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;cursor:pointer;font-weight:bold;}
+.wall-masonry{columns:3 260px;column-gap:18px;}
+@media (max-width:700px){.wall-masonry{columns:1;}}
+.wall-post{break-inside:avoid;border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:18px;background:var(--panel);}
+.wall-post .wp-head{display:flex;align-items:center;gap:10px;margin-bottom:10px;}
+.wp-avatar{width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,var(--gold-2),var(--cyan));display:flex;align-items:center;justify-content:center;font-size:12px;color:#0a0e14;font-weight:bold;}
+.wp-name{font-size:12px;}
+.wp-time{font-size:10px;color:var(--ink-faint);margin-left:auto;}
+.wp-text{font-size:13px;color:var(--ink-dim);line-height:1.5;}
+.wp-foot{display:flex;gap:16px;margin-top:12px;font-size:11px;color:var(--ink-faint);}
+.wp-foot span{cursor:pointer;}
+.wp-foot span:hover{color:var(--gold);}
+
+/* ===== MATCH STORIES ===== */
+.story-row{display:flex;gap:18px;overflow-x:auto;padding:6px 4px 16px;}
+.story-circle{flex:0 0 auto;text-align:center;cursor:pointer;}
+.story-ring{width:74px;height:74px;border-radius:50%;padding:3px;background:conic-gradient(var(--gold),var(--cyan),var(--gold));display:flex;align-items:center;justify-content:center;}
+.story-ring .inner{width:100%;height:100%;border-radius:50%;background:var(--black-2);display:flex;align-items:center;justify-content:center;font-size:28px;}
+.story-circle .slabel{font-size:10px;margin-top:8px;color:var(--ink-dim);width:80px;}
+.story-modal{position:fixed;inset:0;background:#000;z-index:3000;display:none;align-items:center;justify-content:center;}
+.story-modal.show{display:flex;}
+.story-frame{width:100%;max-width:420px;height:100%;max-height:760px;position:relative;border-radius:20px;overflow:hidden;background:linear-gradient(160deg,var(--emerald-2),var(--black-2) 60%);}
+.story-bars{position:absolute;top:14px;left:14px;right:14px;display:flex;gap:6px;z-index:5;}
+.story-bars div{flex:1;height:3px;background:rgba(255,255,255,0.25);border-radius:3px;overflow:hidden;}
+.story-bars div b{display:block;height:100%;background:#fff;width:0%;}
+.story-bars div.fill b{width:100%;}
+.story-bars div.active b{animation:storyFill 4s linear forwards;}
+@keyframes storyFill{from{width:0%;}to{width:100%;}}
+.story-close{position:absolute;top:30px;right:14px;z-index:6;color:#fff;font-size:20px;cursor:pointer;}
+.story-body{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:50px 30px;text-align:center;}
+.story-body .sicon{font-size:60px;margin-bottom:18px;}
+.story-body h3{font-family:var(--serif);font-style:italic;font-size:26px;color:#fff;}
+.story-body p{color:rgba(255,255,255,0.7);font-size:13px;margin-top:10px;}
+.story-tap-l,.story-tap-r{position:absolute;top:0;bottom:0;width:35%;z-index:4;cursor:pointer;}
+.story-tap-l{left:0;}.story-tap-r{right:0;}
+
+/* ===== FOOTER ===== */
+footer{padding:60px 0 40px;border-top:1px solid var(--line);text-align:center;}
+footer .flogo{font-family:var(--serif);font-style:italic;font-size:20px;margin-bottom:14px;}
+footer .fnote{font-size:11px;color:var(--ink-faint);letter-spacing:0.5px;}
+
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--panel);border:1px solid var(--gold);padding:14px 26px;border-radius:30px;font-size:12px;z-index:5000;opacity:0;transition:all .35s;pointer-events:none;}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+.reveal{opacity:0;transform:translateY(30px);transition:opacity .8s ease,transform .8s ease;}
+.reveal.in{opacity:1;transform:translateY(0);}
+
+@media (prefers-reduced-motion: reduce){
+  *{animation-duration:0.01ms !important;animation-iteration-count:1 !important;transition-duration:0.01ms !important;}
+}
+</style>
+</head>
+<body>
+
+<div id="cur"></div>
+<div id="topline"></div>
+<div class="toast" id="toast"></div>
+
+<nav id="nav">
+  <div class="logo">WORLDCUP <b>X</b></div>
+  <div class="navlinks">
+    <a href="#cities">Host Cities</a>
+    <a href="#passport">Fan Passport</a>
+    <a href="#predict">Predictions</a>
+    <a href="#dreamxi">Dream XI</a>
+    <a href="#players">Players</a>
+    <a href="#live">Live Center</a>
+    <a href="#wall">Fan Wall</a>
+  </div>
+  <div class="nav-cta" onclick="document.getElementById('passport').scrollIntoView({behavior:'smooth'})">Enter Experience</div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <canvas id="stadiumCanvas"></canvas>
+  <div class="hero-vignette"></div>
+  <div class="sound-toggle" id="soundBtn" title="Toggle crowd sound">🔇</div>
+  <div class="hero-content wrap">
+    <div class="eyebrow">North America · June 11 – July 19, 2026</div>
+    <h1>The World<br>Is Watching<span>FIFA WORLD CUP 2026</span></h1>
+    <p class="sub">48 nations. 16 stadiums. One trophy. Step into the round of 32 — pick your team, build your XI, and live every match like it's yours.</p>
+
+    <div class="trophy-stage">
+      <div class="trophy">
+        <svg viewBox="0 0 200 220" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="gld" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#f3d27a"/>
+              <stop offset="50%" stop-color="#d8b04a"/>
+              <stop offset="100%" stop-color="#9c7320"/>
+            </linearGradient>
+          </defs>
+          <ellipse cx="100" cy="205" rx="46" ry="9" fill="url(#gld)"/>
+          <rect x="80" y="175" width="40" height="22" fill="url(#gld)"/>
+          <path d="M70 170 Q100 190 130 170 L124 150 Q100 162 76 150 Z" fill="url(#gld)"/>
+          <path d="M60 70 Q40 70 40 100 Q40 135 80 150 L84 130 Q58 120 58 100 Q58 88 70 86 Z" fill="url(#gld)"/>
+          <path d="M140 70 Q160 70 160 100 Q160 135 120 150 L116 130 Q142 120 142 100 Q142 88 130 86 Z" fill="url(#gld)"/>
+          <path d="M72 40 Q72 20 100 20 Q128 20 128 40 L128 110 Q128 140 100 145 Q72 140 72 110 Z" fill="url(#gld)"/>
+          <circle cx="100" cy="30" r="9" fill="url(#gld)"/>
+        </svg>
+      </div>
+      <div class="trophy-glow"></div>
+    </div>
+
+    <div class="next-match-label" id="nextMatchLabel">Next up · Round of 32</div>
+    <div class="countdown-row">
+      <div class="cd"><div class="num" id="cd-d">--</div><div class="lbl">Days</div></div>
+      <div class="cd-sep">:</div>
+      <div class="cd"><div class="num" id="cd-h">--</div><div class="lbl">Hrs</div></div>
+      <div class="cd-sep">:</div>
+      <div class="cd"><div class="num" id="cd-m">--</div><div class="lbl">Min</div></div>
+      <div class="cd-sep">:</div>
+      <div class="cd"><div class="num" id="cd-s">--</div><div class="lbl">Sec</div></div>
+    </div>
+
+    <div class="hero-actions">
+      <button class="btn btn-gold" onclick="document.getElementById('teamselect').scrollIntoView({behavior:'smooth'})">Choose Your Team</button>
+      <button class="btn btn-ghost" onclick="document.getElementById('live').scrollIntoView({behavior:'smooth'})">Watch Live Center</button>
+    </div>
+  </div>
+  <div class="scroll-cue">Scroll</div>
+</section>
+
+<!-- TEAM SELECT -->
+<section class="team-select" id="teamselect">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="sec-eyebrow">Step One</div>
+      <div class="sec-title">Choose Your <b>Journey</b></div>
+      <p class="sec-desc">Pick a nation and follow its path through the bracket. Every win unlocks new stats and stories. Every elimination gets its own send-off.</p>
+    </div>
+    <div class="team-grid reveal" id="teamGrid"></div>
+    <div class="journey-banner" id="journeyBanner">
+      <div class="jflag" id="jbFlag">🏆</div>
+      <div class="jtext">Journey started for <b id="jbName">—</b>. We'll track every match, every goal, every heartbeat until the final whistle — or theirs.</div>
+    </div>
+  </div>
+</section>
+
+<!-- HOST CITIES -->
+<section id="cities">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="sec-eyebrow">The Map Glows As The Tournament Progresses</div>
+      <div class="sec-title">16 Cities. <b>3 Nations.</b></div>
+      <p class="sec-desc">Tap a host city for stadium details, weather, and the matches that have already made history there.</p>
+    </div>
+    <div class="city-grid reveal" id="cityGrid"></div>
+  </div>
+</section>
+
+<div class="modal-overlay" id="cityModalOverlay">
+  <div class="modal" id="cityModal"></div>
+</div>
+
+<!-- FAN PASSPORT -->
+<section class="passport-wrap" id="passport">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="sec-eyebrow">Your Identity In The Stands</div>
+      <div class="sec-title">Fan <b>Passport</b></div>
+      <p class="sec-desc">Predict matches, build your XI, and join the Fan Wall to earn points and unlock badges. Everything you do here builds your passport.</p>
+    </div>
+    <div class="passport-card reveal">
+      <div class="pp-left">
+        <div class="pp-avatar" id="ppAvatar">⚽</div>
+        <div class="pp-name" id="ppName">Guest Fan</div>
+        <div class="pp-team" id="ppTeam">No team selected yet</div>
+        <div class="pp-level">
+          <div class="lbl">Level <span id="ppLevel">1</span> · Rookie Fan</div>
+          <div class="pp-bar"><div class="pp-bar-fill" id="ppBarFill" style="width:6%"></div></div>
+          <div class="pp-pts"><span id="ppPts">0</span> / 500 XP to Level 2</div>
+        </div>
+      </div>
+      <div class="pp-right">
+        <h4>Achievements</h4>
+        <div class="badge-grid" id="badgeGrid"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PREDICTION LEAGUE -->
+<section id="predict">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="sec-eyebrow">AI Match Predictor + Prediction League</div>
+      <div class="sec-title">Call The <b>Score</b></div>
+      <p class="sec-desc">See the AI's win probability before kickoff, then lock in your own prediction. Right scores earn the most XP and bragging rights on the global board.</p>
+    </div>
+    <div class="predict-grid">
+      <div id="predictCol" class="reveal"></div>
+      <div class="leader-panel reveal">
+        <h4 style="font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--ink-dim);margin-bottom:16px;">Global Leaderboard</h4>
+        <div id="leaderList"></div>
+        <h4 style="font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--ink-dim);margin:24px 0 12px;">Tournament Calls</h4>
+        <div class="glb-card">
+          <div class="glb-pill"><span class="gl">Golden Boot</span><span class="gv" id="gbVote">Kylian Mbappé</span></div>
+          <div class="glb-pill"><span class="gl">Golden Glove</span><span class="gv" id="ggVote">Emiliano Martínez</span></div>
+          <div class="glb-pill"><span class="gl">Champion</span><span class="gv" id="ccVote">Argentina</span></div>
+          <div class="glb-pill"><span class="gl">Cinderella</span><span class="gv" id="csVote">Cabo Verde</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- DREAM XI -->
+<section id="dreamxi" style="background:var(--black-2);">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="sec-eyebrow">Build Your Dream XI</div>
+      <div class="sec-title">Pick Your <b>Eleven</b></div>
+      <p class="sec-desc">Tap an empty slot, then tap a player from the bench to place them. Save your formation and see how it rates.</p>
+    </div>
+    <div class="xi-wrap">
+      <div class="pitch reveal" id="pitch">
+        <div class="pitch-circle"></div>
+        <div class="xi-row" style="top:6%;" id="row-gk"></div>
+        <div class="xi-row" style="top:26%;" id="row-def"></div>
+        <div class="xi-row" style="top:52%;" id="row-mid"></div>
+        <div class="xi-row" style="top:78%;" id="row-fwd"></div>
+      </div>
+      <div class="bench-panel reveal">
+        <h4>Bench — Tap To Place</h4>
+        <div id="benchList"></div>
+        <div class="xi-actions">
+          <button class="btn btn-ghost" onclick="resetXI()">Reset</button>
+          <button class="btn btn-gold" onclick="saveXI()">Save & Rate</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PLAYER CARDS -->
+<section id="players">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="sec-eyebrow">Premium Player Cards</div>
+      <div class="sec-title">Tournament <b>Stars</b></div>
+      <p class="sec-desc">Rated like the game cards you already collect — swipe to scout the players carrying their nations.</p>
+    </div>
+    <div class="player-scroll reveal" id="playerScroll"></div>
+  </div>
+</section>
+
+<!-- LIVE MATCH CENTER -->
+<section id="live" style="background:var(--black-2);">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="sec-eyebrow">Live Match Center</div>
+      <div class="sec-title">Inside The <b>90</b></div>
+      <p class="sec-desc">A look at how WorldCup X covers a match in progress — possession, momentum, and the moments that matter, updating in real time.</p>
+    </div>
+    <div class="live-card reveal" id="liveCard"></div>
+  </div>
+</section>
+
+<!-- MATCH STORIES -->
+<section id="stories">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="sec-eyebrow">Match Stories</div>
+      <div class="sec-title">Swipe The <b>Highlights</b></div>
+      <p class="sec-desc">Every fixture, told Instagram-style. Tap a ring to relive it.</p>
+    </div>
+    <div class="story-row reveal" id="storyRow"></div>
+  </div>
+</section>
+
+<div class="story-modal" id="storyModal">
+  <div class="story-frame" id="storyFrame">
+    <div class="story-bars" id="storyBars"></div>
+    <div class="story-close" id="storyClose">✕</div>
+    <div class="story-tap-l" id="storyTapL"></div>
+    <div class="story-tap-r" id="storyTapR"></div>
+    <div class="story-body" id="storyBody"></div>
+  </div>
+</div>
+
+<!-- FAN WALL -->
+<section id="wall" style="background:var(--black-2);">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="sec-eyebrow">Fan Wall</div>
+      <div class="sec-title">The Crowd <b>Speaks</b></div>
+      <p class="sec-desc">Reactions, predictions, and pure chaos from fans around the world. Post yours.</p>
+    </div>
+    <div class="wall-input reveal">
+      <input type="text" id="wallInput" placeholder="What's on your mind, fan? (predictions, reactions, chants...)" maxlength="180">
+      <button onclick="postWall()">Post</button>
+    </div>
+    <div class="wall-masonry reveal" id="wallMasonry"></div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="flogo">WORLDCUP <span style="color:var(--gold);">X</span></div>
+    <div class="fnote">Built for fans, not federations. WorldCup X is an independent fan experience and is not affiliated with FIFA. Match and venue details are presented for illustrative purposes within the experience.</div>
+  </div>
+</footer>
+
+<script>
+/* ============ utilities ============ */
+function toast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;
+  t.classList.add('show');
+  clearTimeout(window._toastTimer);
+  window._toastTimer=setTimeout(()=>t.classList.remove('show'),2200);
+}
+function $(s){return document.querySelector(s);}
+function $all(s){return document.querySelectorAll(s);}
+
+/* ============ custom cursor ============ */
+const cur=document.getElementById('cur');
+if(window.matchMedia('(min-width:881px)').matches){
+  document.addEventListener('mousemove',e=>{
+    cur.style.left=e.clientX+'px';cur.style.top=e.clientY+'px';
+  });
+  document.addEventListener('mouseover',e=>{
+    if(e.target.closest('a,button,.btn,.team-chip,.city-card,.pcard,.badge,.bench-player,.xi-slot,.motm-opt,.story-circle,input,.nav-cta')){
+      cur.classList.add('big');
+    }
+  });
+  document.addEventListener('mouseout',e=>{
+    if(e.target.closest('a,button,.btn,.team-chip,.city-card,.pcard,.badge,.bench-player,.xi-slot,.motm-opt,.story-circle,input,.nav-cta')){
+      cur.classList.remove('big');
+    }
+  });
+}
+
+/* ============ topline + nav ============ */
+window.addEventListener('scroll',()=>{
+  const h=document.documentElement;
+  const pct=(h.scrollTop)/(h.scrollHeight-h.clientHeight)*100;
+  document.getElementById('topline').style.width=pct+'%';
+  document.getElementById('nav').classList.toggle('scrolled',h.scrollTop>40);
+});
+
+/* ============ reveal on scroll ============ */
+const io=new IntersectionObserver((entries)=>{
+  entries.forEach(en=>{ if(en.isIntersecting) en.target.classList.add('in'); });
+},{threshold:0.12});
+$all('.reveal').forEach(el=>io.observe(el));
+
+/* ============ stadium lights canvas ============ */
+const canvas=document.getElementById('stadiumCanvas');
+const ctx=canvas.getContext('2d');
+let W,H;
+function resize(){W=canvas.width=canvas.offsetWidth;H=canvas.height=canvas.offsetHeight;}
+window.addEventListener('resize',resize);
+resize();
+
+const lights=[];
+const lightCount=7;
+for(let i=0;i<lightCount;i++){
+  lights.push({x:(i+0.5)/lightCount, on:false, delay:i*220, t:0});
+}
+const particles=[];
+for(let i=0;i<70;i++){
+  particles.push({x:Math.random(),y:Math.random(),r:Math.random()*1.4+0.3,s:Math.random()*0.3+0.05});
+}
+let startTime=performance.now();
+function frame(now){
+  const elapsed=now-startTime;
+  ctx.clearRect(0,0,W,H);
+  // crowd-glow gradient base
+  const grd=ctx.createRadialGradient(W/2,H*0.15,10,W/2,H*0.15,W*0.6);
+  grd.addColorStop(0,'rgba(20,40,30,0.35)');
+  grd.addColorStop(1,'rgba(6,9,13,0)');
+  ctx.fillStyle=grd;ctx.fillRect(0,0,W,H);
+
+  lights.forEach((l,i)=>{
+    if(!l.on && elapsed>l.delay+500) l.on=true;
+    if(l.on) l.t=Math.min(1,l.t+0.02);
+    const lx=l.x*W, ly=H*0.02;
+    if(l.t>0){
+      ctx.save();
+      ctx.globalAlpha=0.55*l.t;
+      const beam=ctx.createLinearGradient(lx,ly,lx,H*0.7);
+      beam.addColorStop(0,'rgba(255,250,220,0.9)');
+      beam.addColorStop(1,'rgba(255,250,220,0)');
+      ctx.fillStyle=beam;
+      ctx.beginPath();
+      ctx.moveTo(lx-3,ly);
+      ctx.lineTo(lx-90,H*0.7);
+      ctx.lineTo(lx+90,H*0.7);
+      ctx.lineTo(lx+3,ly);
+      ctx.closePath();
+      ctx.fill();
+      // bulb
+      ctx.globalAlpha=l.t;
+      ctx.fillStyle='#fff8df';
+      ctx.beginPath();ctx.arc(lx,ly,4,0,7);ctx.fill();
+      ctx.restore();
+    }
+  });
+
+  // floating particles (confetti-ish dust)
+  ctx.fillStyle='rgba(216,176,74,0.5)';
+  particles.forEach(p=>{
+    p.y -= p.s*0.001;
+    if(p.y<0) p.y=1;
+    ctx.beginPath();
+    ctx.arc(p.x*W,p.y*H,p.r,0,7);
+    ctx.fill();
+  });
+
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+/* ============ crowd sound (synth, no external audio files) ============ */
+let audioCtx=null, noiseNode=null, gainNode=null, soundOn=false;
+function initCrowdNoise(){
+  audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+  const bufferSize=2*audioCtx.sampleRate;
+  const buffer=audioCtx.createBuffer(1,bufferSize,audioCtx.sampleRate);
+  const data=buffer.getChannelData(0);
+  for(let i=0;i<bufferSize;i++){ data[i]=(Math.random()*2-1)*0.5; }
+  noiseNode=audioCtx.createBufferSource();
+  noiseNode.buffer=buffer; noiseNode.loop=true;
+  const filter=audioCtx.createBiquadFilter();
+  filter.type='bandpass'; filter.frequency.value=900; filter.Q.value=0.5;
+  gainNode=audioCtx.createGain(); gainNode.gain.value=0;
+  noiseNode.connect(filter).connect(gainNode).connect(audioCtx.destination);
+  noiseNode.start();
+}
+document.getElementById('soundBtn').addEventListener('click',function(){
+  if(!audioCtx) initCrowdNoise();
+  soundOn=!soundOn;
+  if(soundOn){
+    gainNode.gain.linearRampToValueAtTime(0.06,audioCtx.currentTime+1.2);
+    this.textContent='🔊';
+  } else {
+    gainNode.gain.linearRampToValueAtTime(0,audioCtx.currentTime+0.6);
+    this.textContent='🔇';
+  }
+});
+
+/* ============ DATA: 2026 World Cup ============ */
+const TEAMS=[
+ {n:"Argentina",f:"🇦🇷"},{n:"Spain",f:"🇪🇸"},{n:"France",f:"🇫🇷"},{n:"England",f:"🇬🇧"},
+ {n:"Brazil",f:"🇧🇷"},{n:"Portugal",f:"🇵🇹"},{n:"Germany",f:"🇩🇪"},{n:"Netherlands",f:"🇳🇱"},
+ {n:"Mexico",f:"🇲🇽"},{n:"USA",f:"🇺🇸"},{n:"Canada",f:"🇨🇦"},{n:"Morocco",f:"🇲🇦"},
+ {n:"Croatia",f:"🇭🇷"},{n:"Belgium",f:"🇧🇪"},{n:"Colombia",f:"🇨🇴"},{n:"Senegal",f:"🇸🇳"},
+ {n:"Japan",f:"🇯🇵"},{n:"Norway",f:"🇳🇴"},{n:"Cabo Verde",f:"🇨🇻"},{n:"South Africa",f:"🇿🇦"},
+ {n:"Egypt",f:"🇪🇬"},{n:"Ecuador",f:"🇪🇨"},{n:"Uruguay",f:"🇺🇾"},{n:"Sweden",f:"🇸🇪"}
+];
+
+const HOST_CITIES=[
+ {city:"New York / New Jersey", country:"USA", stadium:"MetLife Stadium", cap:"82,500", note:"Hosts the Final — July 19, 2026", weather:"24°C, clear", tag:"The Final"},
+ {city:"Mexico City", country:"Mexico", stadium:"Estadio Azteca", cap:"83,000", note:"Opening Match host — Mexico 2–0 South Africa", weather:"21°C, partly cloudy", tag:"Opening Match"},
+ {city:"Atlanta", country:"USA", stadium:"Mercedes-Benz Stadium", cap:"71,000", note:"Retractable roof, full climate control", weather:"27°C, humid", tag:"Semi-Final"},
+ {city:"Dallas", country:"USA", stadium:"AT&T Stadium", cap:"80,000", note:"Climate-controlled, hosting a Semi-Final", weather:"31°C, dome closed", tag:"Semi-Final"},
+ {city:"Los Angeles", country:"USA", stadium:"SoFi Stadium", cap:"70,000", note:"Quarter-Final venue", weather:"23°C, sunny", tag:"Quarter-Final"},
+ {city:"Houston", country:"USA", stadium:"NRG Stadium", cap:"72,000", note:"Fully air-conditioned bowl", weather:"33°C, dome closed", tag:"Group + R32"},
+ {city:"Boston", country:"USA", stadium:"Gillette Stadium", cap:"65,000", note:"Major video board renovation for 2026", weather:"22°C, clear", tag:"Group + R32"},
+ {city:"Miami", country:"USA", stadium:"Hard Rock Stadium", cap:"64,000", note:"Open-air, coastal heat management", weather:"29°C, scattered storms", tag:"Group Stage"},
+ {city:"Kansas City", country:"USA", stadium:"Arrowhead Stadium", cap:"76,000", note:"Guinness-certified loudest outdoor venue", weather:"25°C, clear", tag:"Group Stage"},
+ {city:"Seattle", country:"USA", stadium:"Lumen Field", cap:"69,000", note:"Pacific Northwest host, 6 matches", weather:"19°C, overcast", tag:"Group + R32"},
+ {city:"San Francisco Bay Area", country:"USA", stadium:"Levi's Stadium", cap:"68,500", note:"Hosts USMNT's R32 fixture", weather:"20°C, breezy", tag:"Round of 32"},
+ {city:"Philadelphia", country:"USA", stadium:"Lincoln Financial Field", cap:"69,000", note:"East Coast group-stage venue", weather:"26°C, sunny", tag:"Group Stage"},
+ {city:"Toronto", country:"Canada", stadium:"BMO Field", cap:"45,000", note:"Canada's eastern host city", weather:"23°C, clear", tag:"Group + R32"},
+ {city:"Vancouver", country:"Canada", stadium:"BC Place", cap:"54,500", note:"Retractable roof since 2011 renovation", weather:"18°C, light rain", tag:"Group Stage"},
+ {city:"Guadalajara", country:"Mexico", stadium:"Estadio Akron", cap:"48,000", note:"Spherical, coliseum-style design", weather:"24°C, clear", tag:"Group Stage"},
+ {city:"Monterrey", country:"Mexico", stadium:"Estadio BBVA", cap:"53,500", note:"Hosts Netherlands vs Morocco", weather:"30°C, hot", tag:"Round of 32"}
+];
+
+const STORIES=[
+ {flag:"🇲🇽", icon:"⚽", team:"Mexico", title:"Mexico 2–0 South Africa", text:"The hosts open the tournament in style at a roaring Estadio Azteca."},
+ {flag:"🇪🇸", icon:"🔥", team:"Spain", title:"Spain 4–0 Saudi Arabia", text:"Yamal runs the show as Spain cruise through Group H."},
+ {flag:"🇫🇷", icon:"🌟", team:"France", title:"France 3–1 Senegal", text:"A rematch of 2002 — France settle it with three second-half goals."},
+ {flag:"🇦🇷", icon:"👑", team:"Argentina", title:"Argentina 3–1 Jordan", text:"Messi's 'Last Dance' continues with a goal and two assists."},
+ {flag:"🇲🇦", icon:"🛡️", team:"Morocco", title:"Morocco edge Netherlands on pens", text:"Bounou turns hero as Morocco book their Round of 32 spot."},
+ {flag:"🇨🇻", icon:"💚", team:"Cabo Verde", title:"Cabo Verde's Cinderella run", text:"The smallest nation in the tournament keeps finding a way."},
+ {flag:"🇺🇸", icon:"🦅", team:"USA", title:"USA top Group D", text:"The co-hosts advance as group winners, setting up a R32 date with Bosnia."},
+ {flag:"🇧🇷", icon:"⭐", team:"Brazil", title:"Brazil vs Japan looms", text:"Vinícius Júnior and Brazil get set for a blockbuster R32 test."}
+];
+
+const PLAYERS=[
+ {n:"Kylian Mbappé",team:"France",pos:"ST",flag:"🇫🇷",ovr:93,pac:97,sho:92,pas:82,dri:93,def:38,phy:81},
+ {n:"Lamine Yamal",team:"Spain",pos:"RW",flag:"🇪🇸",ovr:91,pac:91,sho:84,pas:88,dri:94,def:42,phy:65},
+ {n:"Lionel Messi",team:"Argentina",pos:"RW",flag:"🇦🇷",ovr:90,pac:75,sho:88,pas:91,dri:94,def:34,phy:62},
+ {n:"Erling Haaland",team:"Norway",pos:"ST",flag:"🇳🇴",ovr:92,pac:88,sho:94,pas:68,dri:80,def:44,phy:91},
+ {n:"Jude Bellingham",team:"England",pos:"CM",flag:"🇬🇧",ovr:90,pac:80,sho:85,pas:86,dri:88,def:71,phy:84},
+ {n:"Vinícius Júnior",team:"Brazil",pos:"LW",flag:"🇧🇷",ovr:90,pac:95,sho:83,pas:80,dri:93,def:30,phy:68},
+ {n:"Pedri",team:"Spain",pos:"CM",flag:"🇪🇸",ovr:89,pac:75,sho:78,pas:91,dri:90,def:60,phy:64},
+ {n:"Emiliano Martínez",team:"Argentina",pos:"GK",flag:"🇦🇷",ovr:88,pac:46,sho:0,pas:62,dri:50,def:30,phy:82}
+];
+
+/* ============ build team grid ============ */
+let selectedTeam=null;
+const teamGrid=document.getElementById('teamGrid');
+TEAMS.forEach(t=>{
+  const el=document.createElement('div');
+  el.className='team-chip';
+  el.innerHTML=`<div class="team-flag">${t.f}</div><div class="team-name">${t.n}</div>`;
+  el.addEventListener('click',()=>selectTeam(t,el));
+  teamGrid.appendChild(el);
+});
+function selectTeam(t,el){
+  $all('.team-chip').forEach(c=>c.classList.remove('active'));
+  el.classList.add('active');
+  selectedTeam=t;
+  const jb=document.getElementById('journeyBanner');
+  jb.classList.add('show');
+  document.getElementById('jbFlag').textContent=t.f;
+  document.getElementById('jbName').textContent=t.n;
+  document.getElementById('ppTeam').textContent='Following '+t.n+' '+t.f;
+  document.getElementById('ppAvatar').textContent=t.f;
+  document.getElementById('ppName').textContent=t.n+' Fan';
+  awardXP(40,'Team chosen — Journey to the Trophy begins');
+  unlockBadge('predictor',false);
+}
+
+/* ============ host city grid + modal ============ */
+const cityGrid=document.getElementById('cityGrid');
+HOST_CITIES.forEach((c,idx)=>{
+  const el=document.createElement('div');
+  el.className='city-card';
+  el.innerHTML=`
+    <div class="ctag">${c.tag}</div>
+    <h3>${c.city}</h3>
+    <div class="cstad">${c.stadium}, ${c.country}</div>
+    <div class="cmeta"><span>CAP ${c.cap}</span><span>${c.weather.split(',')[0]}</span></div>
+    <div class="cglow"></div>`;
+  el.addEventListener('click',()=>openCityModal(idx));
+  cityGrid.appendChild(el);
+});
+function openCityModal(idx){
+  const c=HOST_CITIES[idx];
+  document.getElementById('cityModal').innerHTML=`
+    <div class="modal-close" onclick="closeCityModal()">✕</div>
+    <div class="msub">${c.country} · ${c.tag}</div>
+    <h2>${c.city}</h2>
+    <div class="modal-row"><span>Stadium</span><span>${c.stadium}</span></div>
+    <div class="modal-row"><span>Capacity</span><span>${c.cap}</span></div>
+    <div class="modal-row"><span>Tournament Role</span><span>${c.tag}</span></div>
+    <div class="modal-row"><span>Best Moment</span><span style="text-align:right;max-width:280px;">${c.note}</span></div>
+    <div class="weather-pill">🌤️ Matchday forecast: ${c.weather}</div>
+  `;
+  document.getElementById('cityModalOverlay').classList.add('show');
+}
+function closeCityModal(){document.getElementById('cityModalOverlay').classList.remove('show');}
+document.getElementById('cityModalOverlay').addEventListener('click',e=>{
+  if(e.target.id==='cityModalOverlay') closeCityModal();
+});
+
+/* ============ Fan Passport / XP system ============ */
+let XP=0, LEVEL=1;
+const badges=[
+ {id:'predictor',name:'Match Predictor',icon:'🎯',req:'Make a prediction'},
+ {id:'goalhunter',name:'Goal Hunter',icon:'⚡',req:'Build a Dream XI'},
+ {id:'expert',name:'World Cup Expert',icon:'🧠',req:'Explore 5 host cities'},
+ {id:'bracket',name:'Perfect Bracket',icon:'🏆',req:'Vote on all tournament calls'},
+ {id:'voice',name:'Fan Voice',icon:'💬',req:'Post on the Fan Wall'},
+ {id:'journey',name:'Journey Started',icon:'🧭',req:'Choose your team'}
+];
+const unlocked=new Set();
+function renderBadges(){
+  const g=document.getElementById('badgeGrid');
+  g.innerHTML='';
+  badges.forEach(b=>{
+    const el=document.createElement('div');
+    el.className='badge'+(unlocked.has(b.id)?' unlocked':'');
+    el.innerHTML=`<div class="bicon">${b.icon}</div><div class="bname">${b.name}</div>`;
+    el.title=b.req;
+    g.appendChild(el);
+  });
+}
+renderBadges();
+function unlockBadge(id){
+  if(unlocked.has(id)) return;
+  unlocked.add(id);
+  renderBadges();
+  toast('Badge unlocked: '+badges.find(b=>b.id===id).name);
+}
+function awardXP(amount,msg){
+  XP+=amount;
+  while(XP>=LEVEL*500){LEVEL++;}
+  const pct=Math.min(100, (XP%500)/500*100);
+  document.getElementById('ppLevel').textContent=LEVEL;
+  document.getElementById('ppBarFill').style.width=pct+'%';
+  document.getElementById('ppPts').textContent=XP+(' / '+(LEVEL*500)+' XP to Level '+(LEVEL+1));
+  if(msg) toast('+'+amount+' XP — '+msg);
+  if(selectedTeam) unlockBadge('journey');
+}
+let citiesViewed=new Set();
+const origOpen=openCityModal;
+openCityModal=function(idx){
+  origOpen(idx);
+  citiesViewed.add(idx);
+  if(citiesViewed.size>=5) unlockBadge('expert');
+  awardXP(8);
+};
+
+/* ============ countdown ============ */
+function updateCountdown(){
+  const now=new Date();
+  // Round of 32 is live as of June 30 2026; target the Final: July 19 2026, 15:00 ET (~19:00 UTC)
+  const target=new Date('2026-07-19T19:00:00Z');
+  let diff=target-now;
+  if(diff<0) diff=0;
+  const d=Math.floor(diff/(1000*60*60*24));
+  const h=Math.floor((diff/(1000*60*60))%24);
+  const m=Math.floor((diff/(1000*60))%60);
+  const s=Math.floor((diff/1000)%60);
+  document.getElementById('cd-d').textContent=String(d).padStart(2,'0');
+  document.getElementById('cd-h').textContent=String(h).padStart(2,'0');
+  document.getElementById('cd-m').textContent=String(m).padStart(2,'0');
+  document.getElementById('cd-s').textContent=String(s).padStart(2,'0');
+}
+document.getElementById('nextMatchLabel').textContent="Countdown to the Final · MetLife Stadium, NY/NJ";
+updateCountdown();
+setInterval(updateCountdown,1000);
+
+/* ============ AI Match Predictor / Prediction League ============ */
+const UPCOMING=[
+ {a:{n:"USA",f:"🇺🇸"}, b:{n:"Bosnia & Herzegovina",f:"🇧🇦"}, venue:"Levi's Stadium, San Francisco Bay", aiProb:[58,19,23], aiScore:"2–1", key:"Pulisic vs Bosnia's high line"},
+ {a:{n:"Canada",f:"🇨🇦"}, b:{n:"South Africa",f:"🇿🇦"}, venue:"SoFi Stadium, Los Angeles", aiProb:[44,28,28], aiScore:"1–1 (Canada win on pens)", key:"Davies' pace against a settled back line"},
+ {a:{n:"Mexico",f:"🇲🇽"}, b:{n:"Egypt",f:"🇪🇬"}, venue:"Estadio Azteca, Mexico City", aiProb:[61,20,19], aiScore:"2–0", key:"Home altitude advantage at Azteca"}
+];
+const predictCol=document.getElementById('predictCol');
+UPCOMING.forEach((m,i)=>{
+  const card=document.createElement('div');
+  card.className='match-predict-card';
+  card.innerHTML=`
+    <div class="mp-top"><span>Round of 32</span><span>${m.venue}</span></div>
+    <div class="mp-teams">
+      <div class="mp-team"><div class="f">${m.a.f}</div><div class="n">${m.a.n}</div></div>
+      <div class="mp-vs">vs</div>
+      <div class="mp-team"><div class="f">${m.b.f}</div><div class="n">${m.b.n}</div></div>
+    </div>
+    <div class="score-input-row">
+      <input class="score-box" type="number" min="0" max="20" id="sa-${i}">
+      <span style="color:var(--ink-faint);">—</span>
+      <input class="score-box" type="number" min="0" max="20" id="sb-${i}">
+    </div>
+    <button class="predict-submit" id="sub-${i}">Lock In Prediction</button>
+    <div class="ai-pred">
+      <span>AI win prob: <b>${m.aiProb[0]}% / ${m.aiProb[1]}% / ${m.aiProb[2]}%</b></span>
+      <span>AI score: <b>${m.aiScore}</b></span>
+    </div>
+    <div style="font-size:11px;color:var(--ink-faint);margin-top:6px;">Key factor: ${m.key}</div>
+  `;
+  predictCol.appendChild(card);
+  document.getElementById(`sub-${i}`).addEventListener('click',function(){
+    const sa=document.getElementById(`sa-${i}`).value;
+    const sb=document.getElementById(`sb-${i}`).value;
+    if(sa==='' || sb===''){ toast('Enter a score for both teams first'); return; }
+    this.textContent='Prediction Locked ✓';
+    this.classList.add('done');
+    unlockBadge('predictor');
+    awardXP(60,'Prediction locked for '+m.a.n+' vs '+m.b.n);
+  });
+});
+
+const LEADERS=[
+ {n:"@goldenboot_22",p:3120},{n:"@tacticsnerd",p:2890},{n:"@vamosmessi",p:2710},
+ {n:"You",p:0,you:true},{n:"@cabo_til_i_die",p:2240},{n:"@dragonflag",p:2010}
+];
+function renderLeaders(){
+  const sorted=[...LEADERS].sort((a,b)=>b.p-a.p);
+  const list=document.getElementById('leaderList');
+  list.innerHTML='';
+  sorted.forEach((l,i)=>{
+    const row=document.createElement('div');
+    row.className='leader-row'+(l.you?' you':'');
+    row.innerHTML=`<span class="leader-rank">#${i+1}</span><span class="leader-name">${l.n}</span><span class="leader-pts">${l.p.toLocaleString()} pts</span>`;
+    list.appendChild(row);
+  });
+}
+renderLeaders();
+
+/* tournament calls voting */
+['gb','gg','cc','cs'].forEach(()=>{});
+function setupVote(id, options){
+  const el=document.getElementById(id+'Vote');
+  el.style.cursor='pointer';
+  el.addEventListener('click',()=>{
+    const next=options[(options.indexOf(el.textContent)+1)%options.length];
+    el.textContent=next;
+    awardXP(15,'Tournament call updated');
+  });
+}
+setupVote('gb',["Kylian Mbappé","Erling Haaland","Lionel Messi","Lamine Yamal"]);
+setupVote('gg',["Emiliano Martínez","Thibaut Courtois","Mike Maignan"]);
+setupVote('cc',["Argentina","France","Spain","Brazil"]);
+setupVote('cs',["Cabo Verde","Morocco","Jordan","Uzbekistan"]);
+document.addEventListener('click',(e)=>{
+  if(e.target.closest('.glb-pill')){
+    if(['gbVote','ggVote','ccVote','csVote'].every(id=>!unlocked.has('bracket'))){
+      // count distinct interactions loosely via clicks
+    }
+  }
+});
+let voteClicks=0;
+$all('.glb-pill').forEach(p=>p.addEventListener('click',()=>{
+  voteClicks++;
+  if(voteClicks>=4) unlockBadge('bracket');
+}));
+
+/* award XP for leaderboard tracking on prediction lock */
+function bumpYouScore(){
+  LEADERS.find(l=>l.you).p+=180;
+  renderLeaders();
+}
+$all('.predict-submit').forEach(btn=>btn.addEventListener('click',bumpYouScore));
+
+/* ============ Dream XI Builder ============ */
+const FORMATION={gk:1, def:4, mid:3, fwd:3};
+const slots={}; // id -> player
+function buildPitch(){
+  const rows={gk:'row-gk',def:'row-def',mid:'row-mid',fwd:'row-fwd'};
+  Object.keys(FORMATION).forEach(pos=>{
+    const row=document.getElementById(rows[pos]);
+    row.innerHTML='';
+    for(let i=0;i<FORMATION[pos];i++){
+      const id=pos+i;
+      const slot=document.createElement('div');
+      slot.className='xi-slot';
+      slot.dataset.id=id;
+      slot.dataset.pos=pos.toUpperCase();
+      slot.innerHTML=`<span class="xi-init"></span><span class="xi-pos">${pos.toUpperCase()}</span>`;
+      slot.addEventListener('click',()=>selectSlot(id,slot));
+      row.appendChild(slot);
+    }
+  });
+}
+buildPitch();
+
+const BENCH=[
+ {n:"E. Martínez",pos:"GK",ovr:88},{n:"Van Dijk",pos:"DEF",ovr:89},{n:"Hakimi",pos:"DEF",ovr:87},
+ {n:"Militão",pos:"DEF",ovr:85},{n:"Theo Hernández",pos:"DEF",ovr:86},{n:"Bellingham",pos:"MID",ovr:90},
+ {n:"Pedri",pos:"MID",ovr:89},{n:"Rodri",pos:"MID",ovr:90},{n:"Mbappé",pos:"FWD",ovr:93},
+ {n:"Haaland",pos:"FWD",ovr:92},{n:"Vinícius Jr.",pos:"FWD",ovr:90},{n:"Yamal",pos:"FWD",ovr:91}
+];
+const benchList=document.getElementById('benchList');
+let activeSlot=null;
+function renderBench(){
+  benchList.innerHTML='';
+  BENCH.forEach((p,i)=>{
+    const used=Object.values(slots).some(s=>s && s.n===p.n);
+    const el=document.createElement('div');
+    el.className='bench-player'+(used?' used':'');
+    el.innerHTML=`<div class="bp-rate">${p.ovr}</div><div class="bp-info"><div class="bn">${p.n}</div><div class="bp">${p.pos}</div></div>`;
+    el.addEventListener('click',()=>placePlayer(p));
+    benchList.appendChild(el);
+  });
+}
+renderBench();
+function selectSlot(id,el){
+  $all('.xi-slot').forEach(s=>s.style.boxShadow='');
+  activeSlot=id;
+  el.style.boxShadow='0 0 0 2px var(--cyan)';
+  toast('Slot selected — tap a bench player');
+}
+function placePlayer(p){
+  if(!activeSlot){ toast('Tap a pitch position first'); return; }
+  const posMap={GK:'gk',DEF:'def',MID:'mid',FWD:'fwd'};
+  const slotEl=document.querySelector(`.xi-slot[data-id="${activeSlot}"]`);
+  if(posMap[p.pos] && activeSlot.indexOf(posMap[p.pos])!==0){
+    toast(p.n+' plays '+p.pos+' — try a '+p.pos+' slot');
+    return;
+  }
+  slots[activeSlot]=p;
+  slotEl.classList.add('filled');
+  slotEl.querySelector('.xi-init').textContent=p.n.split(' ').map(w=>w[0]).join('').slice(0,2);
+  renderBench();
+  const filled=Object.keys(slots).length;
+  if(filled>=11) unlockBadge('goalhunter');
+}
+function resetXI(){
+  for(const k in slots) delete slots[k];
+  buildPitch();
+  renderBench();
+  toast('Formation reset');
+}
+function saveXI(){
+  const filled=Object.values(slots).filter(Boolean);
+  if(filled.length<11){ toast('Fill all 11 positions first ('+filled.length+'/11)'); return; }
+  const avg=Math.round(filled.reduce((s,p)=>s+p.ovr,0)/filled.length);
+  unlockBadge('goalhunter');
+  awardXP(120,'Dream XI saved — squad rating '+avg);
+  toast('Squad saved! Average rating: '+avg+' OVR');
+}
+
+/* ============ Player Cards ============ */
+const playerScroll=document.getElementById('playerScroll');
+PLAYERS.forEach(p=>{
+  const el=document.createElement('div');
+  el.className='pcard';
+  el.innerHTML=`
+    <div class="pcard-inner">
+      <div class="ovr">${p.ovr}</div>
+      <div class="pos">${p.pos}</div>
+      <div class="pflag">${p.flag}</div>
+      <div class="pname">${p.n}</div>
+      <div class="pteam">${p.team}</div>
+      <div class="pstats">
+        <div>PAC<b>${p.pac}</b></div><div>SHO<b>${p.sho}</b></div>
+        <div>PAS<b>${p.pas}</b></div><div>DRI<b>${p.dri}</b></div>
+        <div>DEF<b>${p.def}</b></div><div>PHY<b>${p.phy}</b></div>
+      </div>
+    </div>`;
+  playerScroll.appendChild(el);
+});
+
+/* ============ Live Match Center (simulated) ============ */
+const liveCard=document.getElementById('liveCard');
+liveCard.innerHTML=`
+  <div class="live-head">
+    <div><span class="live-dot"></span><span class="live-tag">Live · Round of 32</span></div>
+    <div class="live-min" id="liveMin">67'</div>
+  </div>
+  <div class="live-score">
+    <div class="t"><div class="f">🇮🇪</div><div class="n">Côte d'Ivoire</div></div>
+    <div class="sc" id="liveScore">1 – 1</div>
+    <div class="t"><div class="f">🇳🇴</div><div class="n">Norway</div></div>
+  </div>
+  <div class="poss-bar"><div class="poss-a" id="possA" style="width:54%;"></div><div class="poss-b" id="possB" style="width:46%;"></div></div>
+  <div class="poss-lbl"><span>Possession 54%</span><span>46% Possession</span></div>
+  <div class="momentum">
+    <svg viewBox="0 0 400 60" preserveAspectRatio="none">
+      <line x1="0" y1="30" x2="400" y2="30" stroke="rgba(255,255,255,0.1)" stroke-width="1"/>
+      <polyline id="momLine" fill="none" stroke="#19e7d8" stroke-width="2" points="0,30 40,22 80,35 120,18 160,28 200,12 240,30 280,20 320,8 360,25 400,15"/>
+    </svg>
+  </div>
+  <div class="events-feed">
+    <div class="ev goal"><span class="em">23'</span><span class="ei"></span><span>⚽ Goal — Haaland converts a low cross to make it 1–0 Norway</span></div>
+    <div class="ev card"><span class="em">41'</span><span class="ei"></span><span>🟨 Yellow card — heavy challenge in midfield</span></div>
+    <div class="ev goal"><span class="em">58'</span><span class="ei"></span><span>⚽ Goal — Ivorian equalizer from a corner, 1–1</span></div>
+    <div class="ev sub"><span class="em">63'</span><span class="ei"></span><span>🔁 Substitution — fresh legs introduced up front</span></div>
+  </div>
+  <div class="motm-poll">
+    <h5>Who's Man of the Match?</h5>
+    <div id="motmOptions"></div>
+  </div>
+`;
+let liveMinute=67;
+setInterval(()=>{
+  liveMinute = liveMinute<90 ? liveMinute+1 : 90;
+  document.getElementById('liveMin').textContent=liveMinute+"'";
+  const pA=48+Math.round(Math.random()*12);
+  document.getElementById('possA').style.width=pA+'%';
+  document.getElementById('possB').style.width=(100-pA)+'%';
+  document.querySelector('.poss-lbl').innerHTML=`<span>Possession ${pA}%</span><span>${100-pA}% Possession</span>`;
+}, 4000);
+
+const motmOpts=[{n:"Haaland",v:44},{n:"Diomandé",v:31},{n:"Bounou",v:25}];
+const motmDiv=document.getElementById('motmOptions');
+let motmVoted=false;
+function renderMotm(){
+  const total=motmOpts.reduce((s,o)=>s+o.v,0);
+  motmDiv.innerHTML='';
+  motmOpts.forEach(o=>{
+    const pct=Math.round(o.v/total*100);
+    const el=document.createElement('div');
+    el.className='motm-opt'+(motmVoted? ' voted':'');
+    el.innerHTML=`<div class="fill" style="width:${pct}%;"></div><span>${o.n}</span><span>${pct}%</span>`;
+    el.addEventListener('click',()=>{
+      if(motmVoted) return;
+      o.v+=10; motmVoted=true; renderMotm();
+      awardXP(20,'Voted for Man of the Match');
+    });
+    motmDiv.appendChild(el);
+  });
+}
+renderMotm();
+
+/* ============ Match Stories ============ */
+const storyRow=document.getElementById('storyRow');
+STORIES.forEach((s,idx)=>{
+  const el=document.createElement('div');
+  el.className='story-circle';
+  el.innerHTML=`<div class="story-ring"><div class="inner">${s.flag}</div></div><div class="slabel">${s.title}</div>`;
+  el.addEventListener('click',()=>openStory(idx));
+  storyRow.appendChild(el);
+});
+let storyIndex=0, storyTimer=null;
+function openStory(idx){
+  storyIndex=idx;
+  document.getElementById('storyModal').classList.add('show');
+  renderStory();
+}
+function renderStory(){
+  const s=STORIES[storyIndex];
+  document.getElementById('storyBody').innerHTML=`<div class="sicon">${s.icon}</div><h3>${s.title}</h3><p>${s.text}</p>`;
+  const bars=document.getElementById('storyBars');
+  bars.innerHTML='';
+  STORIES.forEach((_,i)=>{
+    const b=document.createElement('div');
+    if(i<storyIndex) b.className='fill';
+    else if(i===storyIndex) b.className='active';
+    b.innerHTML='<b></b>';
+    bars.appendChild(b);
+  });
+  clearTimeout(storyTimer);
+  storyTimer=setTimeout(()=>nextStory(),4000);
+}
+function nextStory(){
+  if(storyIndex<STORIES.length-1){ storyIndex++; renderStory(); }
+  else closeStory();
+}
+function prevStory(){
+  if(storyIndex>0){ storyIndex--; renderStory(); }
+}
+function closeStory(){
+  clearTimeout(storyTimer);
+  document.getElementById('storyModal').classList.remove('show');
+}
+document.getElementById('storyClose').addEventListener('click',closeStory);
+document.getElementById('storyTapR').addEventListener('click',nextStory);
+document.getElementById('storyTapL').addEventListener('click',prevStory);
+
+/* ============ Fan Wall ============ */
+const WALL=[
+ {name:"@cabo_til_i_die",text:"We are not supposed to be here. We are not supposed to be here and yet HERE WE ARE 💚",time:"2h"},
+ {name:"@tacticsnerd",text:"Norway's press in the final third is the most disciplined I've seen from a non-favorite this tournament.",time:"3h"},
+ {name:"@goldenboot_22",text:"Calling it now: Yamal finishes top scorer. Book it.",time:"4h"},
+ {name:"@vamosmessi",text:"Last Dance szn. Every touch matters now.",time:"5h"},
+ {name:"@dragonflag",text:"Mexico City altitude is a 12th man and nobody's talking about it enough.",time:"6h"},
+ {name:"@ushooligan",text:"R32 nerves are DIFFERENT. Levi's Stadium better be loud tomorrow.",time:"8h"}
+];
+const wallMasonry=document.getElementById('wallMasonry');
+function renderWall(){
+  wallMasonry.innerHTML='';
+  WALL.forEach(w=>{
+    const el=document.createElement('div');
+    el.className='wall-post';
+    el.innerHTML=`
+      <div class="wp-head">
+        <div class="wp-avatar">${w.name.charAt(1).toUpperCase()}</div>
+        <div class="wp-name">${w.name}</div>
+        <div class="wp-time">${w.time}</div>
+      </div>
+      <div class="wp-text">${w.text}</div>
+      <div class="wp-foot"><span>♥ ${20+Math.floor(Math.random()*180)}</span><span>↻ ${2+Math.floor(Math.random()*30)}</span><span>💬 Reply</span></div>
+    `;
+    wallMasonry.appendChild(el);
+  });
+}
+renderWall();
+function postWall(){
+  const input=document.getElementById('wallInput');
+  const text=input.value.trim();
+  if(!text){ toast('Write something first'); return; }
+  WALL.unshift({name:"@you",text:text,time:"now"});
+  renderWall();
+  input.value='';
+  unlockBadge('voice');
+  awardXP(30,'Posted to the Fan Wall');
+}
+document.getElementById('wallInput').addEventListener('keydown',e=>{ if(e.key==='Enter') postWall(); });
+
+/* initial XP tick so the bar shows something alive */
+awardXP(0);
+</script>
+</body>
+</html>
